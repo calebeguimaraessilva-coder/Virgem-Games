@@ -1,48 +1,113 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infinity Stamina - Educação Física</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container" id="app">
+    <!-- Cabeçalho do jogo -->
+    <header class="topo">
+      <div class="titulo-area">
+        <h1>Infinity Stamina</h1>
+        <p class="subtitulo">Controle sua respiração e vença a corrida!</p>
+      </div>
+      <div class="controles-topo">
+        <button id="btn-mapa" class="btn-secundario" type="button" aria-label="Mudar cenário">
+          Mapa: Pista
+        </button>
+        <button id="btn-tema" class="btn-secundario" type="button" aria-label="Alternar tema claro ou escuro">
+          Tema Escuro
+        </button>
+      </div>
+    </header>
+
+    <!-- Painel de informações da corrida -->
+    <section class="painel-status" aria-label="Informações da corrida">
+      <div class="status-item">
+        <span class="rotulo">Volta</span>
+        <strong id="texto-volta">1 / 5</strong>
+      </div>
+      <div class="status-item">
+        <span class="rotulo">Fôlego (Erros)</span>
+        <strong id="texto-erros">0 / 3</strong>
+      </div>
+      <div class="status-item">
+        <span class="rotulo">Tempo</span>
+        <strong id="texto-tempo">0.0s</strong>
+      </div>
+    </section>
+
+    <!-- Pista de corrida 2D -->
+    <section class="arena" id="arena" data-mapa="pista" aria-label="Pista de corrida">
+      <div class="fundo-cenario"></div>
+
+      <!-- Raia do Bot (Adversário) -->
+      <div class="raia raia-bot">
+        <div class="linha-chegada"></div>
+        <div class="corredor bot" id="corredor-bot" aria-label="Corredor adversário">
+          <span class="etiqueta">BOT</span>
+          <div class="boneco"></div>
         </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
+      </div>
 
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
+      <!-- Raia do Jogador -->
+      <div class="raia raia-jogador">
+        <div class="linha-chegada"></div>
+        <div class="corredor jogador" id="corredor-jogador" aria-label="Seu corredor">
+          <span class="etiqueta">VOCÊ</span>
+          <div class="boneco"></div>
         </div>
+      </div>
 
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
+      <!-- Desafio de respiração (Quick Time Event a cada 2 segundos) -->
+      <div class="qte-caixa oculto" id="qte-caixa" role="alert">
+        <p class="qte-titulo">RESPIRE AGORA! Aperte ESPAÇO</p>
+        <div class="qte-barra-fundo">
+          <div class="qte-zona-alvo"></div>
+          <div class="qte-ponteiro" id="qte-ponteiro"></div>
         </div>
-      </main>
+      </div>
+    </section>
 
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
+    <!-- Dica educativa de Educação Física (feedback curto de acerto ou erro) -->
+    <section class="caixa-educativa" aria-live="polite">
+      <p id="texto-feedback">
+        Alterne rápido <strong>A / S</strong> (ou <strong>L / K</strong>) para correr e aperte <strong>ESPAÇO</strong> quando a barra de respiração aparecer!
+      </p>
+    </section>
 
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+    <!-- Botões grandes para jogar no celular ou clicando -->
+    <section class="controles-jogo" aria-label="Controles da corrida">
+      <button id="btn-passo-esq" class="btn-acao btn-passo" type="button">
+        PASSO ESQ<br><small>(A ou L)</small>
+      </button>
+      <button id="btn-respirar" class="btn-acao btn-espaco" type="button">
+        RESPIRAR<br><small>(ESPAÇO)</small>
+      </button>
+      <button id="btn-passo-dir" class="btn-acao btn-passo" type="button">
+        PASSO DIR<br><small>(S ou K)</small>
+      </button>
+    </section>
+
+    <!-- Tela inicial e tela final sobrepostas -->
+    <div class="modal" id="modal-tela">
+      <div class="modal-conteudo">
+        <h2 id="modal-titulo">Pronto para correr?</h2>
+        <p id="modal-descricao">
+          Complete <strong>5 voltas</strong> antes do corredor Bot.<br><br>
+          • Alterne <strong>A e S</strong> (ou <strong>L e K</strong>) bem rápido para correr.<br>
+          • A cada 2 segundos, aperte <strong>ESPAÇO</strong> na faixa verde para oxigenar os músculos.<br>
+          • Errar 3 vezes causa cansaço muscular e uma queda!
+        </p>
+        <div id="modal-resumo" class="resumo-final oculto"></div>
+        <button id="btn-iniciar" class="btn-principal" type="button">Começar Corrida</button>
       </div>
     </div>
+  </main>
 
-    <script src="game.js"></script>
-  </body>
+  <script src="game.js"></script>
+</body>
 </html>
